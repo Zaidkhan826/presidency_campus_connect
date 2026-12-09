@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Presidency University – Campus Connect 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside id="panel">
+    <div class="panel-header">
+      <div class="brand-row">
+        <h1>CAMPUS CONNECT</h1>
+        <span class="badge-3d">3D · DSA · AI</span>
+      </div>
+      <p class="univ-name">PRESIDENCY UNIVERSITY</p>
+      <p class="univ-addr">Yelahanka, Rajanukunte, Bengaluru, Karnataka 560119</p>
+    </div>
+
+    <div class="tabs single-tab" role="tablist">
+      <div class="tab-btn active" role="tab" aria-selected="true">🧭 Navigate &nbsp;·&nbsp; 🧠 DSA &amp; AI &nbsp;·&nbsp; 🗺️ 2D Map</div>
+    </div>
+
+    <div class="tab-body">
+      <section class="tab-pane active stack-sec" id="tabNav">
+        <div class="sec-banner"><span>🧭 Navigate</span><small>Live GPS &amp; Shortest Path</small></div>
+        <div class="card live-card">
+          <div class="card-title">
+            <span><span class="live-dot" id="liveDot"></span>Real-Time Location</span>
+            <span id="liveModeTag" style="font-weight:600">Off</span>
+          </div>
+          <div class="grid-2">
+            <button class="alt" id="btnGps">📍 Track GPS</button>
+            <button class="alt" id="btnSim">🚶 Simulate Walk</button>
+          </div>
+          <p class="live-status" id="liveStatus">Enable GPS on campus or run Simulate Walk for indoor demo.</p>
+        </div>
+
+        <div class="card">
+          <label for="from">From (Current Location)</label>
+          <div class="row">
+            <select id="from"></select>
+            <button class="alt sw" id="swap" title="Swap From &amp; To">⇅</button>
+          </div>
+          <label for="to">To (Destination)</label>
+          <select id="to"></select>
+          <button id="go" class="primary" style="margin-top:10px">Find Optimal Routes &amp; Times</button>
+        </div>
+
+        <div class="card" id="result">Pick two places, or click two buildings in the 3D view.</div>
+      </section>
+
+      <section class="tab-pane active stack-sec" id="tabDsa">
+        <div class="sec-banner"><span>🧠 DSA &amp; AI</span><small>Algorithms, 3D Controls &amp; Tables</small></div>
+        <div class="card">
+          <div class="card-title">Algorithm &amp; Optimization</div>
+          <div class="grid-2">
+            <div>
+              <label for="algo">DSA Algorithm</label>
+              <select id="algo">
+                <option value="dijkstra">Dijkstra (Min-Heap)</option>
+                <option value="astar">A* (Heuristic)</option>
+              </select>
+            </div>
+            <div>
+              <label for="wmode">Optimize By</label>
+              <select id="wmode">
+                <option value="distance">Shortest Distance</option>
+                <option value="time">Fastest (AI Time)</option>
+              </select>
+            </div>
+          </div>
+          <label for="cong" style="margin-top:10px">Crowd Congestion: <span id="cv">0</span>%</label>
+          <input type="range" id="cong" min="0" max="100" value="0" style="width:100%">
+          <div class="grid-2" style="margin-top:6px">
+            <div>
+              <label for="weather">Weather</label>
+              <select id="weather">
+                <option value="clear">Clear</option>
+                <option value="rain">Rain / Wet</option>
+                <option value="hot">Midday Heat</option>
+              </select>
+            </div>
+            <div>
+              <label for="tslot">Time Slot</label>
+              <select id="tslot">
+                <option value="offpeak">Off-Peak</option>
+                <option value="morning">Morning Rush</option>
+                <option value="lunch">Lunch Break</option>
+              </select>
+            </div>
+          </div>
+          <div class="ai-badge" id="mlStats"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">3D &amp; Graph Simulation Controls</div>
+          <label class="chk hl"><input type="checkbox" id="tgo"> Graph-only top view (nodes &amp; edges)</label>
+          <label class="chk sub2"><input type="checkbox" id="tn" checked> Show place names next to node numbers</label>
+          <label class="chk"><input type="checkbox" id="tg"> Overlay graph edges on 3D campus</label>
+          <label class="chk"><input type="checkbox" id="tl" checked> Show 3D building labels</label>
+          <label class="chk"><input type="checkbox" id="tx"> Ground: official campus guide map</label>
+          <label class="chk"><input type="checkbox" id="tc"> Close-path mode (click any 3D edge to block)</label>
+          <label class="chk"><input type="checkbox" id="te" checked> Animate Dijkstra / A* exploration</label>
+        </div>
+
+        <details><summary>Node Numbers Key (Campus Landmarks)</summary><div id="nodeKey"></div></details>
+        <details><summary>Edge Table &amp; Dynamic Closures</summary><table id="etab"></table></details>
+        <details><summary>Weighted Adjacency List</summary><pre id="adj"></pre></details>
+      </section>
+
+      <section class="tab-pane active stack-sec" id="tabMap">
+        <div class="sec-banner"><span>🗺️ 2D Map</span><small>Synchronized Guide Map</small></div>
+        <div class="card">
+          <div class="card-title">Interactive 2D Campus Guide Map</div>
+          <div id="miniWrap"></div>
+          <p class="meta" id="miniHint">Tap any white dot to set From, then To. Blue dot = Live Location.</p>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main id="view">
+    <div id="load">Loading 3D Presidency University Campus…</div>
+    <div class="top-left-bar">
+      <button id="visitorBtn">👋 Visitor Guide</button>
+      <button id="tourTopBtn">🌐 360° Tour</button>
+      <button id="indoorBtn">🏢 Inside Block</button>
+    </div>
+    <div id="tod" role="group" aria-label="Time of day">
+      <button data-t="day" class="active">☀️ Day</button>
+      <button data-t="dusk">🌇 Dusk</button>
+      <button data-t="night">🌙 Night</button>
+    </div>
+    <div id="cams">
+      <button class="active" data-c="aerial">Aerial</button>
+      <button data-c="gate">Main Gate</button>
+      <button data-c="avenue">360° Avenue</button>
+      <button data-c="front">HR Plaza</button>
+      <button data-c="fountain">Fountain</button>
+      <button data-c="top">Top View</button>
+      <button data-c="walk">Follow Walker</button>
+      <button data-c="live">Follow Me</button>
+    </div>
+    <div id="tip">Drag to orbit · Scroll to zoom · Right-drag to pan · Click 2 buildings to route</div>
+  </main>
+
+  <div class="modal-bg" id="welcomeModal">
+    <div class="modal">
+      <button class="close-x" id="closeWelcome" aria-label="Close">✕</button>
+      <h2>Welcome to Presidency University!</h2>
+      <p class="m-sub">First time visiting campus? Select a landmark below to see all 3D routes &amp; walking times from the Main Gate, or explore the 360° virtual tour.</p>
+      <div class="qgrid">
+        <button class="qbtn" data-dst="ADM">🏛️ Admission Block<small>New admissions &amp; enquiries</small></button>
+        <button class="qbtn" data-dst="AUD">🎭 Main Auditorium<small>650-seat AC venue &amp; events</small></button>
+        <button class="qbtn" data-dst="LIB">📚 Central Library<small>Knowledge Resource Centre</small></button>
+        <button class="qbtn" data-dst="FOOD1">🍴 Food Points<small>Cafeteria &amp; quick snacks</small></button>
+        <button class="qbtn" data-dst="HR">🏢 HR / Admin Block<small>Main canopy &amp; reception</small></button>
+        <button class="qbtn" data-dst="MED">➕ Medical Room<small>Manipal Hospitals campus care</small></button>
+      </div>
+      <div class="grid-2" style="margin-top:12px">
+        <button id="openTourBtn" style="background:#173a48">🌐 Open 360° Campus Tour</button>
+        <button id="startExploreBtn" class="primary">🗺️ Explore 3D Campus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="tourModal">
+    <div class="modal wide">
+      <button class="close-x" id="closeTour" aria-label="Close">✕</button>
+      <h2 style="font-size:18px;margin-bottom:8px">Presidency University – 360° Immersive Campus Tour</h2>
+      <iframe class="tour-frame" id="tourFrame" title="Presidency University 360 Virtual Tour" allowfullscreen></iframe>
+      <p style="margin:8px 0 0;font-size:12px;display:flex;justify-content:space-between;align-items:center">
+        <span>Reference 360° View via ImmersiveTourz</span>
+        <a href="https://www.immersivetourz.com/presidencyuniversity/index.html" target="_blank" rel="noopener" style="color:#ff6a1a;font-weight:700">Open in new tab ↗</a>
+      </p>
+    </div>
+  </div>
+
+  <button id="chatFab" title="Campus Assistant">💬</button>
+  <div id="chatWin">
+    <div class="chat-hdr">
+      <span>🎓 Presidency Campus Assistant</span>
+      <button id="closeChat">✕</button>
+    </div>
+    <div id="chatLog"></div>
+    <div class="chips">
+      <button data-q="Take me to Admission Block">Admissions</button>
+      <button data-q="Route from Main Gate to Auditorium">To Auditorium</button>
+      <button data-q="Where can I find food?">Food Points</button>
+      <button data-q="Tell me about the library">Library</button>
+      <button data-q="Simulate live walk">Live Walk</button>
+      <button data-q="Open 360 virtual tour">360° Tour</button>
+    </div>
+    <form class="chat-in" id="chatForm">
+      <input type="text" id="chatTxt" placeholder="Ask directions or campus info…" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="js/mapimg.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ml_predictor.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/indoor_data.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/indoor.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
